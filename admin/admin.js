@@ -57,10 +57,12 @@
 
   /* ---------- saludo ---------- */
   var ahora = new Date(), h = ahora.getHours();
-  $('saludo').textContent = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
-  $('saludo-fecha').textContent = DIAS[ahora.getDay()] + ' ' + ahora.getDate() + ' de ' + MESES[ahora.getMonth()];
+  $('saludo').textContent = (h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches') + ', Lancer';
+  var fTxt = DIAS[ahora.getDay()] + ' ' + ahora.getDate() + ' de ' + MESES[ahora.getMonth()];
+  $('saludo-fecha').textContent = fTxt.charAt(0).toUpperCase() + fTxt.slice(1);
 
-  /* ---------- indicadores ---------- */
+  /* ---------- datos base ---------- */
+  var interesados = leer('essentia_interesados', []); if (!Array.isArray(interesados)) interesados = [];
   var activos = pedidos.filter(activo);
   var sinBoceto = activos.filter(function (p) { return p.estado === 'Pendiente de boceto'; });
   var enRevision = activos.filter(function (p) { return p.estado === 'En revisión'; });
@@ -68,92 +70,149 @@
   var agendados = {}; agenda.forEach(function (e) { if (e.tipo === 'entrega_r' && !e.hecho) agendados[e.pedidoId] = 1; });
   var acordadasSinAgendar = activos.filter(function (p) { return p.entrega && p.entrega >= HOY && p.entrega <= FIN7 && !agendados[p.id]; });
   var sinAgendar = activos.filter(function (p) { return !agendados[p.id]; });
-  var deHoy = agenda.filter(function (e) { return e.fecha === HOY; }).sort(function (a, b) { return (a.hora ? 1 : 0) - (b.hora ? 1 : 0) || aMin(a.hora) - aMin(b.hora); });
   var conSaldo = pedidos.filter(function (p) { return p.estado !== 'Cancelado' && saldo(p) > 0; });
   var porCobrar = conSaldo.reduce(function (s, p) { return s + saldo(p); }, 0);
   var atrasados = activos.filter(function (p) { return p.entrega && p.entrega < HOY; });
-  var pendHoy = deHoy.filter(function (e) { return !e.hecho; }).length;
+  // Pagos de tarjeta: los pone Tarjetas en la agenda (uno por corte cerrado)
+  var pagosTj = agenda.filter(function (e) { return e.tarjetaId && e.tipo === 'pago' && !e.hecho; }).sort(function (a, b) { return a.fecha.localeCompare(b.fecha); });
+  var tjTotal = pagosTj.reduce(function (s, e) { return s + num(e.monto); }, 0);
+  var intAct = interesados.filter(function (x) { return x && !x.borrado && (x.estado === 'esperando' || x.estado === 'avisado'); });
+  var porAvisar = intAct.filter(function (x) { return x.llego && x.estado === 'esperando'; });
+  function dias(f) { return Math.round((fechaDe(f) - fechaDe(HOY)) / 86400000); }
+  function cuando(f) { var d = dias(f); return d < 0 ? 'Vencido hace ' + (-d) + (d === -1 ? ' día' : ' días') : d === 0 ? 'Vence hoy' : d === 1 ? 'Vence mañana' : 'Vence en ' + d + ' días'; }
+  function nomTj(e) { return String(e.asunto || 'Tarjeta').replace(/^Pagar\s+/i, '').replace(/^Tarjeta\s+/i, ''); }
 
-  function kpi(href, titulo, valor, sub, color) {
-    return '<a class="ad-kpi' + (color ? ' ' + color : '') + '" href="' + href + '"><span>' + titulo + '</span><strong>' + valor + '</strong><small>' + sub + '</small></a>';
+  /* ---------- íconos ---------- */
+  var IC = {
+    entrega: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+    cita: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+    pago: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 9.5h19M6 15h4"/>',
+    pendiente: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>',
+    aviso: '<path d="M12 3v2M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+    perfume: '<rect x="6" y="9" width="12" height="12" rx="3"/><path d="M10 9V6h4v3M12 3v3"/>',
+    pedido: '<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/>',
+    reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+  };
+  function svg(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (IC[k] || IC.pendiente) + '</svg>'; }
+  function icoDe(e) {
+    if (e.tipo === 'entrega_r' || e.tipo === 'essentia') return 'entrega';
+    if (e.tipo === 'cita_r' || e.tipo === 'reunion') return 'cita';
+    if (e.tipo === 'pago') return 'pago';
+    if (e.tipo === 'recordatorio') return 'aviso';
+    if (e.tipo === 'ocupado') return 'reloj';
+    return 'pendiente';
   }
-  var nEntregas = entregasAg.length + acordadasSinAgendar.length;
-  $('kpis').innerHTML =
-    kpi('../pedidos/', 'Pedidos activos', activos.length, 'RECOOVARE, sin entregar') +
-    kpi('../pedidos/', 'Bocetos pendientes', sinBoceto.length + enRevision.length,
-      sinBoceto.length + ' por hacer · ' + enRevision.length + ' por aprobar', (sinBoceto.length + enRevision.length) ? 'ambar' : '') +
-    kpi('../pedidos/agenda/', 'Entregas en 7 días', nEntregas,
-      acordadasSinAgendar.length ? acordadasSinAgendar.length + ' sin hora en la agenda' : 'Entregas e instalaciones') +
-    kpi('../pedidos/agenda/#' + HOY, 'Para hoy', deHoy.length,
-      deHoy.length ? (pendHoy ? pendHoy + (pendHoy === 1 ? ' por hacer' : ' por hacer') : 'Todo hecho') : 'Agenda libre', pendHoy ? 'azul' : '') +
-    kpi('../pedidos/', 'Por cobrar', dinero(porCobrar), conSaldo.length + (conSaldo.length === 1 ? ' pedido con saldo' : ' pedidos con saldo'), porCobrar > 0 ? 'rojo' : '');
-
-  // Pagos de tarjeta (los pone Tarjetas en la agenda): vencen en 7 días o menos
-  var tarj = agenda.filter(function (e) { return e.tarjetaId && e.tipo === 'pago' && !e.hecho && e.fecha <= FIN7; })
-    .sort(function (a, b) { return a.fecha.localeCompare(b.fecha); });
-  if (tarj.length) {
-    $('aviso-tj').hidden = false;
-    $('aviso-tj').innerHTML = '<b>Pago de tarjeta:</b> ' + tarj.map(function (e) {
-      var d = Math.round((fechaDe(e.fecha) - fechaDe(HOY)) / 86400000);
-      return esc(String(e.asunto || '').replace(/^Tarjeta /, '')) + ' ' + dinero(e.monto) + ' ' + (d < 0 ? '(vencido)' : d === 0 ? 'vence hoy' : d === 1 ? 'vence mañana' : 'vence en ' + d + ' días');
-    }).join(' · ') + ' <a href="../pedidos/tarjetas/">Ver tarjetas</a>';
-    if (tarj.some(function (e) { return Math.round((fechaDe(e.fecha) - fechaDe(HOY)) / 86400000) <= 3; })) $('aviso-tj').classList.add('urgente');
+  // fila: { n: 'r'|'e'|'o', ico, tit, sub, href, chip, cls }
+  function fila(x) {
+    return '<li data-n="' + x.n + '" class="' + (x.cls || '') + '"><a href="' + x.href + '">' +
+      '<span class="in-ico ' + x.n + (x.alerta ? ' rojo' : '') + '">' + svg(x.ico) + '</span>' +
+      '<span class="in-txt"><b>' + esc(x.tit) + '</b>' + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</span>' +
+      (x.chip ? '<span class="in-chip ' + (x.chipCls || '') + '">' + esc(x.chip) + '</span>' : '') + '</a></li>';
   }
-  if (atrasados.length) {
-    $('aviso').hidden = false;
-    $('aviso').innerHTML = '<b>' + atrasados.length + (atrasados.length === 1 ? ' pedido ya pasó' : ' pedidos ya pasaron') + ' su fecha de entrega.</b> <a href="../pedidos/">Revisarlos</a>';
-  }
-
-  /* ---------- próximas actividades ---------- */
-  var minAhora = ahora.getHours() * 60 + ahora.getMinutes();
-  var proximas = agenda.filter(function (e) { return e.fecha > HOY || (e.fecha === HOY); })
-    .sort(function (a, b) { return a.fecha.localeCompare(b.fecha) || (a.hora ? 1 : 0) - (b.hora ? 1 : 0) || aMin(a.hora) - aMin(b.hora); });
-  var hoyTodas = proximas.filter(function (e) { return e.fecha === HOY; });
-  var futuras = proximas.filter(function (e) { return e.fecha > HOY && !e.hecho; }).slice(0, Math.max(3, 7 - hoyTodas.length));
-  var lista = hoyTodas.concat(futuras);
-  var fechaPrev = '';
-  $('eventos').innerHTML = lista.length ? lista.map(function (e) {
-    var et = etiqueta(e), cab = '';
-    if (e.fecha !== fechaPrev) { fechaPrev = e.fecha; cab = '<li class="ad-dia">' + (e.fecha === HOY ? 'Hoy' : e.fecha === sumarDias(HOY, 1) ? 'Mañana' : corta(e.fecha)) + '</li>'; }
-    var pasado = e.fecha === HOY && !!e.hora && SIN_TIEMPO.indexOf(e.tipo) < 0 && aMin(e.hora) + num(e.dur || 30) < minAhora;
-    return cab + '<li class="ad-ev' + (e.hecho ? ' hecho' : pasado ? ' pasado' : '') + '"><a href="../pedidos/agenda/#' + e.fecha + '">' +
-      '<span class="ad-hora">' + (e.hora ? esc(String(e.hora).slice(0, 5)) : '<small>Día</small>') + '</span>' +
-      '<span class="ad-tag t-' + et.n + '">' + (et.n === 'r' ? 'RECOOVARE' : et.n === 'e' ? 'ESSENTIA' : 'Ocupado') + '</span>' +
-      '<span class="ad-txt"><b>' + esc(et.t) + '</b>' + (quien(e) ? ' · ' + esc(quien(e)) : '') + '</span>' +
-      (e.atrasadoDe ? '<span class="ad-atr">Atrasado</span>' : '') + (e.hecho ? '<span class="ad-ok">Hecho</span>' : '') + '</a></li>';
-  }).join('') : '<li class="ad-vacio">No tienes nada agendado de hoy en adelante.</li>';
-
-  if (sinAgendar.length) {
-    $('sin-agendar').hidden = false;
-    $('sin-agendar').innerHTML = '<span>' + sinAgendar.length + (sinAgendar.length === 1 ? ' pedido activo sin fecha en la agenda' : ' pedidos activos sin fecha en la agenda') + '</span><a class="btn btn-claro btn-mini" href="../pedidos/agenda/">Agendar</a>';
+  function filaEvento(e, conDia) {
+    var et = etiqueta(e), q = quien(e);
+    var hora = e.hora ? String(e.hora).slice(0, 5) : '';
+    var cuandoTxt = conDia ? (e.fecha === sumarDias(HOY, 1) ? 'Mañana' : corta(e.fecha)) + (hora ? ' · ' + hora : '') : (hora || 'Todo el día');
+    var negTxt = et.n === 'r' ? 'RECOOVARE' : et.n === 'e' ? 'ESSENTIA' : '';
+    var esTj = e.tarjetaId && e.tipo === 'pago';
+    return {
+      n: et.n, ico: icoDe(e), tit: esTj ? 'Pagar ' + nomTj(e) : et.t + (q ? ' · ' + q : ''),
+      sub: [cuandoTxt, esTj ? dinero(e.monto) : negTxt].filter(Boolean).join(' · '),
+      href: esTj ? '../pedidos/tarjetas/' : '../pedidos/agenda/#' + e.fecha,
+      chip: e.hecho ? 'Hecho' : e.atrasadoDe ? 'Atrasado' : esTj ? 'Pagar' : '', chipCls: e.hecho ? 'ok' : e.atrasadoDe ? 'rojo' : esTj ? 'azul' : '',
+      cls: e.hecho ? 'hecho' : '', alerta: !!e.atrasadoDe
+    };
   }
 
-  /* ---------- pedidos que requieren atención ---------- */
+  /* ---------- listas ---------- */
+  var filasHoy = [];
+  atrasados.forEach(function (p) {
+    filasHoy.push({ n: 'r', ico: 'pedido', tit: 'Entrega atrasada · ' + (p.cliente || 'Sin nombre'), sub: (p.folio || '') + ' · era el ' + corta(p.entrega), href: '../pedidos/?abrir=' + encodeURIComponent(p.id), chip: 'Revisar', chipCls: 'rojo', alerta: true });
+  });
+  pagosTj.filter(function (e) { return e.fecha <= HOY; }).forEach(function (e) {
+    filasHoy.push({ n: 'e', ico: 'pago', tit: 'Pagar ' + nomTj(e), sub: dinero(e.monto) + ' · ' + cuando(e.fecha), href: '../pedidos/tarjetas/', chip: 'Pagar', chipCls: 'rojo', alerta: true });
+  });
+  // clientes por avisar, agrupados por perfume
+  var grpAv = {};
+  porAvisar.forEach(function (x) { var k = String(x.perfume || '').toLowerCase(); (grpAv[k] = grpAv[k] || { nom: x.perfume, n: 0 }).n++; });
+  Object.keys(grpAv).forEach(function (k) {
+    var g = grpAv[k];
+    filasHoy.push({ n: 'e', ico: 'perfume', tit: 'Avisar a ' + g.n + (g.n === 1 ? ' cliente' : ' clientes'), sub: 'Ya llegó ' + g.nom, href: '../pedidos/interesados/', chip: 'WhatsApp', chipCls: 'verde' });
+  });
+  agenda.filter(function (e) { return e.fecha === HOY && !(e.tarjetaId && e.tipo === 'pago'); })
+    .sort(function (a, b) { return (a.hecho ? 1 : 0) - (b.hecho ? 1 : 0) || (a.hora ? 1 : 0) - (b.hora ? 1 : 0) || aMin(a.hora) - aMin(b.hora); })
+    .forEach(function (e) { filasHoy.push(filaEvento(e, false)); });
+
+  var filasProx = agenda.filter(function (e) { return e.fecha > HOY && !e.hecho; })
+    .sort(function (a, b) { return a.fecha.localeCompare(b.fecha) || (a.hora ? 1 : 0) - (b.hora ? 1 : 0) || aMin(a.hora) - aMin(b.hora); })
+    .map(function (e) { return filaEvento(e, true); });
+
   var orden = { 'Pendiente de boceto': 1, 'En revisión': 2, 'Listo para entregar': 3 };
-  var aten = activos.filter(function (p) { return orden[p.estado] || (p.entrega && p.entrega < HOY); })
+  var filasAten = activos.filter(function (p) { return orden[p.estado] || (p.entrega && p.entrega < HOY); })
     .sort(function (a, b) {
       var ra = (a.entrega && a.entrega < HOY) ? 0 : orden[a.estado], rb = (b.entrega && b.entrega < HOY) ? 0 : orden[b.estado];
       return ra - rb || (a.entrega || '9999').localeCompare(b.entrega || '9999');
-    }).slice(0, 8);
-  function motivo(p) {
-    if (p.entrega && p.entrega < HOY) return ['Atrasado', 'rojo'];
-    if (p.estado === 'Pendiente de boceto') return ['Hacer boceto', 'ambar'];
-    if (p.estado === 'En revisión') return ['Boceto por aprobar', 'azul'];
-    return ['Listo: avisar al cliente', 'verde'];
-  }
-  $('atencion').innerHTML = aten.length ? aten.map(function (p) {
-    var m = motivo(p), s = saldo(p);
-    return '<li><a href="../pedidos/"><span class="ad-mot ' + m[1] + '">' + m[0] + '</span>' +
-      '<span class="ad-txt"><b>' + esc(p.cliente || 'Sin nombre') + '</b> · ' + esc(p.producto || p.folio || '') +
-      '<small>' + esc(p.folio || '') + (p.entrega ? ' · Entrega ' + corta(p.entrega) : '') + (s > 0 ? ' · Debe ' + dinero(s) : '') + '</small></span></a></li>';
-  }).join('') : '<li class="ad-vacio">Todo en orden: no hay bocetos pendientes ni pedidos atrasados.</li>';
+    }).map(function (p) {
+      var m = (p.entrega && p.entrega < HOY) ? ['Atrasado', 'rojo'] : p.estado === 'Pendiente de boceto' ? ['Hacer boceto', 'ambar'] : p.estado === 'En revisión' ? ['Por aprobar', 'azul'] : ['Avisar: listo', 'verde'];
+      var s = saldo(p);
+      return { n: 'r', ico: 'pedido', tit: (p.cliente || 'Sin nombre') + ' · ' + (p.producto || p.folio || ''), sub: [p.folio, p.entrega ? 'Entrega ' + corta(p.entrega) : '', s > 0 ? 'Debe ' + dinero(s) : ''].filter(Boolean).join(' · '), href: '../pedidos/?abrir=' + encodeURIComponent(p.id), chip: m[0], chipCls: m[1], alerta: m[1] === 'rojo' };
+    });
 
-  /* ---------- apuntes ---------- */
-  var vivos = apuntes.filter(function (a) { return a && !a.borrado; }), imp = vivos.filter(function (a) { return a.importante; }).length;
-  if (vivos.length) $('apuntes-sub').textContent = vivos.length + (vivos.length === 1 ? ' apunte' : ' apuntes') + (imp ? ' · ' + imp + (imp === 1 ? ' importante' : ' importantes') : '');
+  var filasTj = pagosTj.map(function (e) {
+    var d = dias(e.fecha);
+    return { n: 'e', ico: 'pago', tit: nomTj(e), sub: corta(e.fecha) + ' · ' + cuando(e.fecha), href: '../pedidos/tarjetas/', chip: dinero(e.monto), chipCls: d <= 3 ? 'rojo' : d <= 7 ? 'ambar' : '', alerta: d <= 3 };
+  });
+
+  /* ---------- pintar según negocio ---------- */
+  var neg = 'todo';
+  try { neg = localStorage.getItem('inicio_negocio') || 'todo'; } catch (e) {}
+  if (['todo', 'r', 'e'].indexOf(neg) < 0) neg = 'todo';
+  function kpi(href, titulo, valor, sub, color) {
+    return '<a class="in-kpi' + (color ? ' ' + color : '') + '" href="' + href + '"><span>' + titulo + '</span><strong>' + valor + '</strong><small>' + sub + '</small></a>';
+  }
+  function deNeg(l) { return l.filter(function (x) { return neg === 'todo' || x.n === neg; }); }
+  function lista(id, l, max, vacio) {
+    var v = deNeg(l);
+    $(id).innerHTML = v.length ? v.slice(0, max).map(fila).join('') + (v.length > max ? '<li class="in-mas">y ' + (v.length - max) + ' más</li>' : '') : '<li class="in-vacio">' + vacio + '</li>';
+  }
+  function pintar() {
+    document.querySelectorAll('.in-neg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-neg') === neg)); });
+    document.body.setAttribute('data-neg', neg);
+    var nHoy = deNeg(filasHoy).filter(function (x) { return x.cls !== 'hecho'; }).length;
+    var proxTj = pagosTj[0];
+    var k = '';
+    if (neg === 'todo') {
+      k = kpi('../pedidos/', 'Pedidos activos', activos.length, 'RECOOVARE, sin entregar') +
+        kpi('../pedidos/', 'Por cobrar', dinero(porCobrar), conSaldo.length + (conSaldo.length === 1 ? ' pedido con saldo' : ' pedidos con saldo'), porCobrar > 0 ? 'ambar' : '') +
+        kpi('../pedidos/tarjetas/', 'Tarjetas por pagar', dinero(tjTotal), proxTj ? 'Próximo: ' + nomTj(proxTj) + ' ' + corta(proxTj.fecha) : 'Sin cortes por pagar', tjTotal > 0 ? 'rojo' : '') +
+        kpi('../pedidos/agenda/#' + HOY, 'Para hoy', nHoy, nHoy ? 'Cosas por hacer' : 'Día libre', nHoy ? 'azul' : '');
+    } else if (neg === 'r') {
+      k = kpi('../pedidos/', 'Pedidos activos', activos.length, 'Sin entregar') +
+        kpi('../pedidos/', 'Bocetos pendientes', sinBoceto.length + enRevision.length, sinBoceto.length + ' por hacer · ' + enRevision.length + ' por aprobar', (sinBoceto.length + enRevision.length) ? 'ambar' : '') +
+        kpi('../pedidos/agenda/', 'Entregas en 7 días', entregasAg.length + acordadasSinAgendar.length, acordadasSinAgendar.length ? acordadasSinAgendar.length + ' sin hora en la agenda' : 'Entregas e instalaciones') +
+        kpi('../pedidos/', 'Por cobrar', dinero(porCobrar), conSaldo.length + (conSaldo.length === 1 ? ' pedido con saldo' : ' pedidos con saldo'), porCobrar > 0 ? 'ambar' : '');
+    } else {
+      k = kpi('../pedidos/tarjetas/', 'Tarjetas por pagar', dinero(tjTotal), 'De cortes ya cerrados', tjTotal > 0 ? 'rojo' : '') +
+        kpi('../pedidos/tarjetas/', 'Próximo pago', proxTj ? (dias(proxTj.fecha) <= 0 ? 'Hoy' : dias(proxTj.fecha) + (dias(proxTj.fecha) === 1 ? ' día' : ' días')) : '—', proxTj ? nomTj(proxTj) + ' · ' + dinero(proxTj.monto) : 'Nada pendiente', proxTj && dias(proxTj.fecha) <= 3 ? 'rojo' : '') +
+        kpi('../pedidos/interesados/', 'Clientes esperando', intAct.length, 'Interesados en un perfume', intAct.length ? 'azul' : '') +
+        kpi('../pedidos/interesados/', 'Por avisar', porAvisar.length, porAvisar.length ? 'Ya llegó su perfume' : 'Nadie pendiente', porAvisar.length ? 'verde' : '');
+    }
+    $('kpis').innerHTML = k;
+    lista('hoy', filasHoy, 8, neg === 'e' ? 'Nada de ESSENTIA para hoy.' : neg === 'r' ? 'Nada de RECOOVARE para hoy.' : 'Nada pendiente para hoy. Buen día.');
+    lista('proximos', filasProx, 6, 'No hay nada agendado en los próximos días.');
+    lista('atencion', filasAten, 6, 'Todo en orden: no hay bocetos pendientes ni pedidos atrasados.');
+    lista('pagos-tj', filasTj, 6, 'No tienes pagos de tarjeta pendientes.');
+    $('sin-agendar').hidden = !(sinAgendar.length && neg !== 'e');
+    if (sinAgendar.length) $('sin-agendar').innerHTML = '<span>' + sinAgendar.length + (sinAgendar.length === 1 ? ' pedido activo sin fecha en la agenda' : ' pedidos activos sin fecha en la agenda') + '</span><a href="../pedidos/agenda/">Agendar</a>';
+  }
+  document.querySelector('.in-neg').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-neg]'); if (!b) return;
+    neg = b.getAttribute('data-neg'); try { localStorage.setItem('inicio_negocio', neg); } catch (er) {}
+    pintar();
+  });
+  pintar();
 
   $('cargando').hidden = true; $('kpis').hidden = false; $('cuerpo').hidden = false;
-
   /* ---------- ventas de RECOOVARE (mismas cuentas que Pedidos › Reparto y comisiones) ---------- */
   var cfgR = Object.assign({ modo: 'porcentaje', pct: 50, fijo: 0 }, leer('recoovare_config_pedidos', {}));
   function calcR(p) {
@@ -260,17 +319,11 @@
     return { txt: [a.titulo, a.texto].join(' '), tel: a.texto, folio: [], orden: a.editado || a.creado || '', href: 'apuntes/?abrir=' + encodeURIComponent(a.id),
       tit: (a.importante ? '★ ' : '') + (a.titulo || 'Sin título'), sub: String(a.texto || '').replace(/\s+/g, ' ').slice(0, 90) };
   }));
-  var interesados = leer('essentia_interesados', []); if (!Array.isArray(interesados)) interesados = [];
   var EST_I = { esperando: 'Esperando', avisado: 'Avisado', vendido: 'Vendido', no: 'Ya no le interesa' };
   grupo('interesados', 'Interesados ESSENTIA', interesados.filter(function (x) { return x && !x.borrado; }).map(function (x) {
     return { txt: [x.nombre, x.perfume, x.notas, x.origen].join(' '), tel: x.tel, folio: [], orden: x.editado || x.creado || '', href: '../pedidos/interesados/?abrir=' + encodeURIComponent(x.id),
       tit: (x.nombre || 'Sin nombre') + ' · ' + (x.perfume || ''), sub: [EST_I[x.estado] || '', x.llego && (x.estado === 'esperando' || x.estado === 'avisado') ? 'Ya llegó' : '', x.tel || ''].filter(Boolean).join(' · ') };
   }));
-  (function () {
-    var esp = interesados.filter(function (x) { return x && !x.borrado && (x.estado === 'esperando' || x.estado === 'avisado'); });
-    var falta = esp.filter(function (x) { return x.llego && x.estado === 'esperando'; }).length;
-    if (esp.length) $('interesados-sub').textContent = esp.length + (esp.length === 1 ? ' cliente esperando' : ' clientes esperando') + (falta ? ' · ' + falta + ' por avisar' : '');
-  })();
   grupo('gastos', 'Gastos ESSENTIA', gastos.filter(function (g) { return g && !g.borrado; }).map(function (g) {
     return { txt: [g.concepto, g.categoria, g.notas, g.pago, g.negocio].join(' '), tel: '', folio: [], orden: g.fecha || '', href: '../pedidos/gastos/?abrir=' + encodeURIComponent(g.id),
       tit: (g.concepto || 'Gasto') + ' · ' + dinero(g.monto), sub: [g.fecha ? corta(g.fecha) : '', g.categoria, g.negocio === 'RECOOVARE' ? 'RECOOVARE' : ''].filter(Boolean).join(' · ') };

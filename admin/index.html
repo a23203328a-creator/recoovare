@@ -2,66 +2,83 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Administración – ESSENTIA y RECOOVARE</title>
+<title>Inicio – ESSENTIA y RECOOVARE</title>
 <link rel="icon" href="../fotos/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="../pedidos/panel.css?v=1">
-<link rel="stylesheet" href="admin.css?v=5">
+<link rel="stylesheet" href="admin.css?v=6">
+<link rel="stylesheet" href="inicio.css?v=1">
 <link rel="manifest" href="/app.webmanifest">
-<meta name="theme-color" content="#111318">
+<meta name="theme-color" content="#0B0C0F">
 <link rel="apple-touch-icon" href="/fotos/app-apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Recoovare">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 </head>
-<body>
+<body class="oscuro">
 
-<header class="barra">
-  <div class="barra-in">
-    <h1><small id="saludo-fecha">—</small><span id="saludo">Hola</span></h1>
-  </div>
-</header>
+<main class="in-main">
+  <header class="in-cab">
+    <div>
+      <p class="in-fecha" id="saludo-fecha">—</p>
+      <h1 id="saludo">Hola, Lancer</h1>
+    </div>
+  </header>
 
-<main class="contenedor">
   <div class="ad-buscar" role="search">
     <label class="sr" for="buscar">Buscar en todo el panel</label>
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-    <input type="search" id="buscar" placeholder="Buscar cliente, teléfono, folio o concepto" autocomplete="off" enterkeyhint="search">
+    <input type="search" id="buscar" placeholder="Buscar cliente, teléfono, folio o perfume" autocomplete="off" enterkeyhint="search">
     <kbd class="ad-atajo" aria-hidden="true">/</kbd>
   </div>
   <section class="ad-res" id="resultados" aria-live="polite" hidden></section>
 
+  <div class="in-neg" role="group" aria-label="Ver negocio">
+    <button type="button" data-neg="todo" aria-pressed="true">Todo</button>
+    <button type="button" data-neg="r" class="r" aria-pressed="false">RECOOVARE</button>
+    <button type="button" data-neg="e" class="e" aria-pressed="false">ESSENTIA</button>
+  </div>
+
   <p class="cargando" id="cargando">Cargando tus datos…</p>
 
-  <section class="ad-kpis" id="kpis" aria-label="Resumen" hidden></section>
-  <div class="ad-aviso" id="aviso" hidden></div>
-  <div class="ad-aviso ad-aviso-tj" id="aviso-tj" hidden></div>
+  <section class="in-kpis" id="kpis" aria-label="Resumen" hidden></section>
 
-  <div class="ad-dos" id="cuerpo" hidden>
-    <section class="panel" aria-labelledby="hoy-tit">
-      <div class="panel-cab">
-        <h2 id="hoy-tit">Hoy y próximas actividades</h2>
-        <a class="btn btn-claro btn-mini" href="../pedidos/agenda/">Ver agenda</a>
-      </div>
-      <ul class="ad-eventos" id="eventos"></ul>
-      <div class="ad-pie" id="sin-agendar" hidden></div>
+  <section class="in-rapidos" aria-label="Accesos rápidos">
+    <a class="in-rap r" href="../notas/?nueva=1"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></i><span>Nota</span></a>
+    <a class="in-rap e" href="../pedidos/tarjetas/?nuevo=compra"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 9.5h19M6 15h4"/></svg></i><span>Gasto tarjeta</span></a>
+    <a class="in-rap e" href="../pedidos/gastos/?nuevo=1"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h5v4h-5a2 2 0 0 1 0-4z"/><path d="M3 9h14"/></svg></i><span>Gasto</span></a>
+    <a class="in-rap e" href="../pedidos/interesados/?nuevo=1"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M19 8v6M16 11h6"/></svg></i><span>Interesado</span></a>
+  </section>
+
+  <div class="in-grid" id="cuerpo" hidden>
+    <section class="in-card" aria-labelledby="hoy-tit">
+      <div class="in-card-cab"><h2 id="hoy-tit">Para hoy</h2><a href="../pedidos/agenda/">Agenda</a></div>
+      <ul class="in-lista" id="hoy"></ul>
     </section>
 
-    <section class="panel" aria-labelledby="bocetos-tit">
-      <div class="panel-cab">
-        <h2 id="bocetos-tit">Pedidos que requieren atención</h2>
-        <a class="btn btn-claro btn-mini" href="../pedidos/">Ver pedidos</a>
-      </div>
-      <ul class="ad-lista" id="atencion"></ul>
+    <section class="in-card" aria-labelledby="prox-tit">
+      <div class="in-card-cab"><h2 id="prox-tit">Próximos días</h2><a href="../pedidos/agenda/">Ver todo</a></div>
+      <ul class="in-lista" id="proximos"></ul>
+      <div class="in-pie" id="sin-agendar" hidden></div>
+    </section>
+
+    <section class="in-card" data-solo="r" aria-labelledby="aten-tit">
+      <div class="in-card-cab"><h2 id="aten-tit">Pedidos que requieren atención</h2><a href="../pedidos/">Pedidos</a></div>
+      <ul class="in-lista" id="atencion"></ul>
+    </section>
+
+    <section class="in-card" data-solo="e" aria-labelledby="tj-tit">
+      <div class="in-card-cab"><h2 id="tj-tit">Próximos pagos de tarjetas</h2><a href="../pedidos/tarjetas/">Tarjetas</a></div>
+      <ul class="in-lista" id="pagos-tj"></ul>
     </section>
   </div>
 
-  <section class="panel ad-ventas" id="ventas" aria-labelledby="ventas-tit" hidden>
+  <section class="panel ad-ventas" id="ventas" data-solo="r" aria-labelledby="ventas-tit" hidden>
     <div class="panel-cab">
       <h2 id="ventas-tit">Ventas de RECOOVARE</h2>
       <div class="ad-mes">
@@ -83,49 +100,11 @@
     </div>
     <p class="ayuda">Mismas cuentas que «Reparto y comisiones» en Pedidos. Las ventas cuentan por la fecha del pedido y lo cobrado por la fecha de cada pago. No incluye pedidos cancelados. <a href="../pedidos/?vista=reparto">Ver reparto completo</a></p>
   </section>
-
-  <section aria-labelledby="accesos-tit">
-    <h2 class="ad-sec" id="accesos-tit">Accesos del panel</h2>
-    <div class="ad-accesos">
-      <a class="ad-acceso" href="../pedidos/">
-        <span class="ad-ico r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg></span>
-        <span><b>Pedidos</b><small>RECOOVARE · estados, pagos y entregas</small></span>
-      </a>
-      <a class="ad-acceso" href="../pedidos/agenda/">
-        <span class="ad-ico x"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
-        <span><b>Agenda general</b><small>RECOOVARE y ESSENTIA</small></span>
-      </a>
-      <a class="ad-acceso" href="../notas/">
-        <span class="ad-ico r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span>
-        <span><b>Notas de venta</b><small>RECOOVARE · tickets y bocetos</small></span>
-      </a>
-      <a class="ad-acceso" href="/?v=recoovare" target="_blank" rel="noopener">
-        <span class="ad-ico r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg></span>
-        <span><b>Catálogo</b><small>RECOOVARE · se abre en otra pestaña</small></span>
-      </a>
-      <a class="ad-acceso" href="../pedidos/gastos/">
-        <span class="ad-ico e"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h5v4h-5a2 2 0 0 1 0-4z"/><path d="M3 9h14"/></svg></span>
-        <span><b>Gastos de ESSENTIA</b><small>Gastos, utilidad y reparto</small></span>
-      </a>
-      <a class="ad-acceso" href="../pedidos/tarjetas/">
-        <span class="ad-ico e"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 9.5h19M6 15h4"/></svg></span>
-        <span><b>Tarjetas de ESSENTIA</b><small>Cortes, pagos y meses sin intereses</small></span>
-      </a>
-      <a class="ad-acceso" href="../pedidos/interesados/">
-        <span class="ad-ico e"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/></svg></span>
-        <span><b>Interesados ESSENTIA</b><small id="interesados-sub">Clientes esperando un perfume</small></span>
-      </a>
-      <a class="ad-acceso" href="apuntes/">
-        <span class="ad-ico x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8 12h8M8 16h6"/></svg></span>
-        <span><b>Apuntes</b><small id="apuntes-sub">Anotaciones administrativas</small></span>
-      </a>
-    </div>
-  </section>
 </main>
 
 <script src="../datos.js?v=202611251850"></script>
-<script src="menu.js?v=5"></script>
+<script src="menu.js?v=6"></script>
 <script src="../pedidos/nube.js?v=6"></script>
-<script>RecoovareNube.iniciar(['admin.js?v=6']);</script>
+<script>RecoovareNube.iniciar(['admin.js?v=7']);</script>
 </body>
 </html>

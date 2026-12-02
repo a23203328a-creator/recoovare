@@ -244,6 +244,12 @@ Página privada: `/pedidos/interesados/` (también en el menú y en el panel).
 - "Lo más pedido" muestra qué perfumes tienen más clientes esperando.
 - No crea recordatorios en la Agenda ni movimientos de dinero. Se guarda en línea y aparece en el buscador del panel.
 
+## Inicio nuevo (modo oscuro) y botón "+"
+
+- `/admin/` es la pantalla de inicio en modo oscuro: selector Todo / RECOOVARE / ESSENTIA (se recuerda), indicadores según el negocio, 4 accesos rápidos (Nota, Gasto tarjeta, Gasto, Interesado), "Para hoy", "Próximos días", pedidos que requieren atención, próximos pagos de tarjetas y ventas de RECOOVARE.
+- El menú (`admin/menu.js`) está agrupado por negocio. En computadora tiene el botón **+ Nuevo**; en celular, el **+** al centro de la barra de abajo. Ese menú abre el formulario de cada sección con `?nuevo=…` (tarjetas: `?nuevo=compra` o `?nuevo=pago`).
+- Las demás secciones siguen en modo claro; se pasan al oscuro en la etapa 2.
+
 ## Asesores de ventas
 
 - Cada asesor tiene su link corto: `recoovare.pages.dev/CODIGO` (ej. `recoovare.pages.dev/soemy`). Cada link corto es una carpeta con su `index.html` (copia la carpeta `soemy`, renómbrala con el código nuevo y cambia `soemy` por el código dentro del archivo). Ahí los pedidos, "¿Ya tienes tu diseño?" y las citas llegan a SU WhatsApp, con su nombre al final del mensaje. Arriba sale "Te atiende …".
