@@ -98,7 +98,10 @@
       r.diferencia = est ? r2(num(est.monto) - r.calculado) : 0;
       r.dias = diasEntre(h, r.limite);
       r.vencido = r.aPagar > 0 && r.dias < 0;
-    } else { r.aPagar = 0; r.calculado = 0; }
+      // pagado de más (adelantado): cubre los cortes siguientes
+      r.credito = est ? Math.max(0, r2(pagosDespues(C) - num(est.monto))) : Math.max(0, r2(pagado - cargosHasta(k)));
+    } else { r.aPagar = 0; r.calculado = 0; r.credito = pagado; }
+    r.periodoNeto = Math.max(0, r2(r.periodo - r.credito));
     // MSI activos
     r.msi = cs.filter(function (c) { return +c.msi; }).map(function (c) {
       var i0 = indiceCorte(cortes, c.fecha), n = +c.msi, mens = mensualidades(c);
@@ -179,7 +182,7 @@
     var prox2 = [];
     calcs.forEach(function (r) {
       if (r.k >= 0 && r.aPagar > 0) prox2.push({ r: r, fecha: r.limite, monto: r.aPagar, est: false });
-      if (r.proxCorte && r.periodo > 0) prox2.push({ r: r, fecha: limiteDe(r.t, r.proxCorte), monto: r.periodo, est: true, corte: r.proxCorte });
+      if (r.proxCorte && r.periodoNeto > 0) prox2.push({ r: r, fecha: limiteDe(r.t, r.proxCorte), monto: r.periodoNeto, est: true, corte: r.proxCorte });
     });
     prox2.sort(function (a, b) { return a.fecha.localeCompare(b.fecha) || (a.est - b.est); });
     $('prox-sec').hidden = !prox2.length;
@@ -216,7 +219,9 @@
           '<p class="tj-monto tj-cero">$0</p><small>Sin cortes con saldo</small>') +
         '<span class="tj-tag ' + cls + '">' + est + '</span>' +
         (r.estado ? (Math.abs(r.diferencia) >= 1 ? '<p class="tj-dif">El banco dice ' + dinero(r.estado.monto) + ' y el cálculo ' + dinero(r.calculado) + ': diferencia de ' + dinero(Math.abs(r.diferencia)) + '. Revisa comisiones, intereses o compras sin anotar.</p>' : '<p class="tj-ok">✓ Cuadra con tu estado de cuenta</p>') : '') +
-        (r.proxCorte ? '<small class="tj-per">Este periodo llevas <b>' + dinero(r.periodo) + '</b> · próximo corte ' + corta(r.proxCorte) + '</small>' : '') +
+        (r.proxCorte ? '<small class="tj-per">Este periodo llevas <b>' + dinero(r.periodo) + '</b> · próximo corte ' + corta(r.proxCorte) +
+          (r.credito > 0 && r.periodo > 0 ? (r.periodoNeto > 0 ? ' · te falta <b>' + dinero(r.periodoNeto) + '</b> por tu pago adelantado' : ' · <b>ya cubierto</b> con tu pago adelantado') : '') +
+          (r.credito > r.periodo ? ' · saldo a favor ' + dinero(r2(r.credito - r.periodo)) : '') + '</small>' : '') +
         (num(t.limite) && !t.compartida ? '<div class="tj-bar" aria-hidden="true"><i style="width:' + uso + '%"></i></div><small>Disponible ' + dinero(r.disponible) + ' de ' + dinero(t.limite) + '</small>' : '<small>Deuda total ' + dinero(r.deuda) + '</small>') +
         '<div class="tj-card-acc">' +
           '<button type="button" class="btn btn-claro btn-mini" data-pagar="' + esc(t.id) + '"' + (r.aPagar > 0 ? ' data-monto="' + r.aPagar + '"' : '') + '>+ Pago</button>' +
@@ -264,7 +269,7 @@
       // corte ya cerrado: lo que falta pagar de él
       if (r.k >= 0 && r.aPagar > 0) sumar(r.limite.slice(0, 7), r, r.aPagar, Math.min(r.aPagar, r.msiPorCorte[r.k] || 0));
       // pagos adelantados (de más) se descuentan de los siguientes cortes
-      var credito = r.estado ? 0 : Math.max(0, r2(r.pagado - r.cargos.slice(0, r.k + 1).reduce(function (s, x) { return s + x; }, 0)));
+      var credito = r.credito || 0;
       r.cortes.forEach(function (C, i) {
         if (i <= r.k || !r.cargos[i]) return;
         var v = r.cargos[i], q = Math.min(v, credito); credito = r2(credito - q); v = r2(v - q);
