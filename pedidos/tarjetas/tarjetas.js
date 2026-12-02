@@ -219,8 +219,7 @@
           '<p class="tj-monto tj-cero">$0</p><small>Sin cortes con saldo</small>') +
         '<span class="tj-tag ' + cls + '">' + est + '</span>' +
         (r.estado ? (Math.abs(r.diferencia) >= 1 ? '<p class="tj-dif">El banco dice ' + dinero(r.estado.monto) + ' y el cálculo ' + dinero(r.calculado) + ': diferencia de ' + dinero(Math.abs(r.diferencia)) + '. Revisa comisiones, intereses o compras sin anotar.</p>' : '<p class="tj-ok">✓ Cuadra con tu estado de cuenta</p>') : '') +
-        (r.proxCorte ? '<small class="tj-per">Este periodo llevas <b>' + dinero(r.periodo) + '</b> · próximo corte ' + corta(r.proxCorte) +
-          (r.credito > 0 && r.periodo > 0 ? (r.periodoNeto > 0 ? ' · te falta <b>' + dinero(r.periodoNeto) + '</b> por tu pago adelantado' : ' · <b>ya cubierto</b> con tu pago adelantado') : '') +
+        (r.proxCorte ? '<small class="tj-per">Este periodo llevas <b>' + dinero(r.periodoNeto) + '</b> · próximo corte ' + corta(r.proxCorte) +
           (r.credito > r.periodo ? ' · saldo a favor ' + dinero(r2(r.credito - r.periodo)) : '') + '</small>' : '') +
         (num(t.limite) && !t.compartida ? '<div class="tj-bar" aria-hidden="true"><i style="width:' + uso + '%"></i></div><small>Disponible ' + dinero(r.disponible) + ' de ' + dinero(t.limite) + '</small>' : '<small>Deuda total ' + dinero(r.deuda) + '</small>') +
         '<div class="tj-card-acc">' +
