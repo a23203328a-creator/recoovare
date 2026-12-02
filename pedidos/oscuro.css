@@ -1,0 +1,102 @@
+/* =====================================================================
+   Modo oscuro del área privada (etapa 2). Se carga al final de cada
+   página privada. Solo en pantalla: al imprimir (tickets, bocetos,
+   respaldos) todo sale en claro como antes.
+   ===================================================================== */
+@media screen {
+  :root {
+    /* panel.css (Agenda, Gastos, Tarjetas, Interesados, Apuntes) */
+    --tinta: #F1F2F4; --texto: #E4E6EA; --suave: #9AA0AB; --borde: #23262D; --borde-fuerte: #2F333C; --fondo: #0B0C0F; --blanco: #16181D;
+    --sup: #16181D; --sup-2: #1B1E24;
+    --essentia: #3B8BE0; --essentia-c: #14243A; --essentia-t: #7EB6F2;
+    --recoovare: #C98A52; --recoovare-c: #2E2418; --recoovare-t: #E3B27A;
+    --ocupado: #9AA0AB; --ocupado-c: #23262D;
+    --ok: #7FD89C; --ok-c: #173A26; --alerta: #F28B82; --alerta-c: #3A1A1A; --aviso: #F2C46D; --aviso-c: #3A2E14;
+    --acento: #2F7FD6;
+    /* pedidos.css y notas.css (RECOOVARE) */
+    --cafe: #E3B27A; --cafe-oscuro: #F0C892; --salvia: #9AA0AB; --foto: #1B1E24;
+    --verde: #2FA35C; --verde-oscuro: #3CB66B; --rojo: #F28B82;
+    --amarillo: #3A2E14; --amarillo-t: #F2C46D; --verde-c: #173A26; --verde-t: #7FD89C;
+    --rojo-c: #3A1A1A; --rojo-t: #F28B82; --azul-c: #14243A; --azul-t: #7EB6F2; --gris-c: #23262D;
+    --error: #F28B82; --etiqueta: #3A2E14; --etiqueta-texto: #F2C46D; --ambar: #D97706;
+    color-scheme: dark;
+  }
+  body { background: var(--fondo) !important; color: var(--texto); }
+  ::placeholder { color: #6F7580; }
+
+  /* barras superiores */
+  .barra { background: #0B0C0F !important; color: #F1F2F4; border-bottom: 1px solid #1F2228 !important; }
+  .barra h1, .barra h1 * { color: #F1F2F4; }
+  .barra h1 small { color: #7D838E !important; }
+
+  /* rellenos de color con texto oscuro encima */
+  .btn-cafe, .chips button[aria-pressed="true"], .paso, body[class*="ancho-"] .seg button[aria-pressed="true"], .medidas button[aria-pressed="true"] { color: #241608 !important; }
+  .btn-cafe:hover { color: #241608 !important; }
+  .in-filtros button[aria-pressed="true"], .ap-filtros button[aria-pressed="true"] { color: #0B0C0F !important; }
+  .barra img[src*="logo"] { filter: brightness(0) invert(.92); }
+
+  /* Agenda */
+  .dia[aria-selected="true"], .m-dia[aria-pressed="true"] { background: #1F2A3A !important; border-color: #2F7FD6 !important; color: #F1F2F4 !important; }
+  .dia[aria-selected="true"] .d-num, .m-dia[aria-pressed="true"] .m-num { color: #fff !important; }
+  .dia[aria-selected="true"] .d-sem, .m-dia[aria-pressed="true"] .m-cuenta { color: #9CC8F5 !important; }
+  .dia[aria-selected="true"] .pt-r, .m-dia[aria-pressed="true"] .pt-r { background: #E3B27A !important; }
+  .dia[aria-selected="true"] .pt-e, .m-dia[aria-pressed="true"] .pt-e { background: #7EB6F2 !important; }
+  .dia[aria-selected="true"] .pt-o, .m-dia[aria-pressed="true"] .pt-o { background: #9AA0AB !important; }
+  .dia.hoy .d-num { color: #7EB6F2; }
+  .seg button[aria-pressed="true"] { background: #2F333C !important; color: #F1F2F4 !important; box-shadow: none !important; }
+  .tipo input:checked + span { background: #1F2A3A !important; border-color: #2F7FD6 !important; box-shadow: inset 0 0 0 1px #2F7FD6 !important; }
+  .ev.atrasado { border-color: #6B2A26 !important; }
+  .tag-o { color: #C5CAD3 !important; }
+
+  /* Gastos */
+  .barra-f .pista, .r-card .pista { background: #23262D !important; }
+  .gasto:hover { background: #1B1E24 !important; }
+  .r-tile-main { border-color: #2B3F58 !important; }
+  .kpi-main strong { color: #fff !important; }
+
+  /* Tarjetas */
+  .tj-tabla th, .tj-tabla td, .tj-tabla tr { border-color: var(--borde) !important; }
+  .toast { background: #F1F2F4 !important; color: #0B0C0F !important; }
+  .kpi-main { background: #1F2A3A !important; border-color: #2B3F58 !important; }
+  .btn-claro { background: var(--sup) !important; }
+  .btn-claro:hover { background: var(--sup-2) !important; }
+
+  /* superficies y campos */
+  input, select, textarea { background: var(--sup-2) !important; color: var(--tinta) !important; border-color: var(--borde-fuerte) !important; }
+  input:focus, select:focus, textarea:focus { border-color: var(--acento) !important; box-shadow: 0 0 0 3px rgba(47,127,214,.25) !important; }
+  input[type="checkbox"], input[type="radio"] { accent-color: #2F7FD6; }
+  select option { background: #16181D; color: #F1F2F4; }
+  .panel, .kpi, .tarjeta, .tarjetas > li, .modal-caja { border-color: var(--borde) !important; }
+  .opciones span { background: var(--sup-2) !important; color: var(--texto); }
+  .opciones input:checked + span { background: var(--acento) !important; color: #fff !important; }
+
+  /* tablas */
+  table { color: var(--texto); }
+  thead th { background: #1B1E24 !important; color: #C5CAD3 !important; border-color: var(--borde) !important; }
+  tbody tr:hover td { background: #1B1E24 !important; }
+  td, th { border-color: var(--borde) !important; }
+
+  /* pastillas claras comunes que quedarían brillantes */
+  .ad-res-g h3 span, .ad-res-tag, .ad-ico.x { background: #23262D !important; color: var(--texto) !important; }
+  .tj-comp { background: #1F2A3A !important; color: #9CC8F5 !important; }
+  .in-wa, .btn-verde { color: #fff; }
+
+  .nube-pill { background: #16181D !important; color: #C5CAD3 !important; border-color: #2A2D35 !important; box-shadow: 0 4px 14px rgba(0,0,0,.4) !important; }
+
+  /* ventanas: oscuras */
+  .modal { background: rgba(0,0,0,.6) !important; }
+  .modal-caja { background: #16181D !important; color: var(--texto); box-shadow: 0 20px 60px rgba(0,0,0,.6) !important; border: 1px solid #2A2D35; }
+}
+
+/* ===== Celular: los formularios suben desde abajo, como en una app ===== */
+@media screen and (max-width: 640px) {
+  .modal { display: flex !important; align-items: flex-end !important; justify-content: center; padding: 0 !important; overflow: hidden !important; }
+  .modal[hidden] { display: none !important; }
+  .modal-caja { border-radius: 22px 22px 0 0 !important; width: 100% !important; max-width: none !important; min-height: 0 !important; max-height: 94vh; max-height: 94dvh; overflow-y: auto; overscroll-behavior: contain;
+    padding: 8px 16px calc(18px + env(safe-area-inset-bottom)) !important; border-bottom: 0 !important; animation: subir .22s ease-out; }
+  .modal-caja::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 4px; background: #3A3E47; margin: 2px auto 8px; flex: none; }
+  body:has(.modal:not([hidden])) .nube-pill { display: none !important; }
+  .modal-acciones { position: sticky; bottom: calc(-18px - env(safe-area-inset-bottom)); background: #16181D; padding-bottom: 6px; margin-bottom: -6px; z-index: 1; }
+  @keyframes subir { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+}
+@media (prefers-reduced-motion: reduce) { .modal-caja { animation: none !important; } }

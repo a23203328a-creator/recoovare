@@ -1,17 +1,17 @@
 /* Tarjetas de ESSENTIA. Base: ../panel.css */
 .tj-acciones { display: flex; gap: 8px; flex-wrap: wrap; }
-.tj-compra { background: #fff; color: var(--tinta); }
+.tj-compra { background: var(--sup, #fff); color: var(--tinta); }
 .barra .tj-compra { background: var(--essentia); color: #fff; border-color: var(--essentia); }
 .tj-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .tj-kpis:empty { display: none; }
-.tj-kpi { background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 2px; }
+.tj-kpi { background: var(--sup, #fff); border: 1px solid var(--borde); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 2px; }
 .tj-kpi span { font-size: 13px; font-weight: 700; color: var(--suave); }
 .tj-kpi strong { font-size: 26px; font-weight: 800; color: var(--tinta); }
 .tj-kpi small { font-size: 12.5px; color: var(--suave); }
 .tj-kpi.rojo strong { color: var(--alerta); } .tj-kpi.verde strong { color: var(--ok); } .tj-kpi.ambar strong { color: var(--aviso); }
 .tj-sec { font-size: 18px; margin: 4px 0 10px; }
 .tj-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.tj-card { background: #fff; border: 1px solid var(--borde); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 3px; }
+.tj-card { background: var(--sup, #fff); border: 1px solid var(--borde); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 3px; }
 .tj-card-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .tj-card h3 { font-size: 16px; margin: 0; }
 .tj-card small { color: var(--suave); font-size: 12.5px; }
@@ -27,7 +27,7 @@
 .tj-bar { height: 6px; background: var(--fondo); border-radius: 9px; margin-top: 8px; overflow: hidden; }
 .tj-bar i { display: block; height: 100%; background: var(--essentia); border-radius: 9px; }
 .tj-card-acc { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--borde); }
-.tj-vacio { grid-column: 1 / -1; background: #fff; border: 1px dashed var(--borde-fuerte); border-radius: 16px; padding: 24px; text-align: center; }
+.tj-vacio { grid-column: 1 / -1; background: var(--sup, #fff); border: 1px dashed var(--borde-fuerte); border-radius: 16px; padding: 24px; text-align: center; }
 .tj-vacio p { color: var(--suave); margin: 6px 0 14px; }
 .tj-dos { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .tj-lista { list-style: none; margin: 0; padding: 0; }
