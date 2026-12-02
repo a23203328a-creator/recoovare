@@ -144,11 +144,13 @@
         if (dif) { Object.assign(e, datos); e.borrado = false; e.editado = ahora; cambio = true; }
       }
     }
-    // recordatorios viejos de una tarjeta (cambió su corte o se borró): se quitan si aún no pasan
+    // recordatorios viejos de una tarjeta (cambió su corte, una compra cambió de fecha o se borró):
+    // los pagos se quitan aunque su fecha ya haya pasado, porque lo que aún se deba ya está sumado
+    // en el recordatorio del corte actual; los demás pendientes solo si aún no pasan
     ag.forEach(function (e) {
       if (!e || e.borrado || !e.tarjetaId || vigentes[e.id] || e.hecho) return;
       var t = tarjetaPorId(e.tarjetaId);
-      if (!t || t.borrado || e.fecha >= h || (t.compartida && /^tje-/.test(e.id))) { e.borrado = true; e.editado = ahora; cambio = true; }
+      if (!t || t.borrado || e.fecha >= h || e.tipo === 'pago' || (t.compartida && /^tje-/.test(e.id))) { e.borrado = true; e.editado = ahora; cambio = true; }
     });
     if (cambio) { try { localStorage.setItem(KA, JSON.stringify(ag)); } catch (e2) {} }
   }
