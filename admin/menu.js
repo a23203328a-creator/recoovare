@@ -181,6 +181,46 @@
   }
   if (document.body) montar(); else document.addEventListener('DOMContentLoaded', montar);
 
+  /* ---------- Como app: pantalla de carga y última sección ---------- */
+  (function () {
+    var app = false, abierta = false;
+    try { app = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch (e) {}
+    try { abierta = sessionStorage.getItem('app_abierta') === '1'; } catch (e) {}
+    var esInicio = /^\/admin\/?(index\.html)?$/.test(ruta);
+    var sinParams = !location.search && !location.hash;
+    // Al abrir la app instalada en el inicio, volver a la última sección que usaste
+    var ult = ''; try { ult = localStorage.getItem('ultima_seccion') || ''; } catch (e) {}
+    if (app && !abierta && esInicio && sinParams && ult && ult !== ruta && /^\/(pedidos|notas|admin)\//.test(ult)) { location.replace(ult); return; }
+    try { localStorage.setItem('ultima_seccion', ruta); } catch (e) {}
+    if (abierta) return;
+    try { sessionStorage.setItem('app_abierta', '1'); } catch (e) {}
+
+    var st = document.createElement('style');
+    st.textContent = '.ma-splash{position:fixed;inset:0;z-index:200;background:#0B0C0F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:Inter,system-ui,sans-serif;color:#F1F2F4;transition:opacity .35s ease}' +
+      '.ma-splash.fuera{opacity:0;pointer-events:none}' +
+      '.ma-splash img{width:112px;height:112px;border-radius:26px;box-shadow:0 10px 40px rgba(0,0,0,.6);animation:ma-lat 1.6s ease-in-out infinite}' +
+      '.ma-splash b{font-size:22px;font-weight:800;letter-spacing:-.01em}' +
+      '.ma-splash small{font-size:11px;font-weight:800;letter-spacing:.16em;color:#7D838E;margin-top:-8px}' +
+      '.ma-splash small span.r{color:#E3B27A}.ma-splash small span.e{color:#7EB6F2}' +
+      '.ma-splash i{width:26px;height:26px;border-radius:50%;border:3px solid #23262D;border-top-color:#2F7FD6;animation:ma-gira .8s linear infinite;margin-top:14px}' +
+      '@keyframes ma-gira{to{transform:rotate(360deg)}}@keyframes ma-lat{50%{transform:scale(1.04)}}' +
+      '@media (prefers-reduced-motion:reduce){.ma-splash img,.ma-splash i{animation:none}}';
+    document.head.appendChild(st);
+    var sp = document.createElement('div');
+    sp.className = 'ma-splash'; sp.setAttribute('role', 'status'); sp.setAttribute('aria-label', 'Cargando');
+    sp.innerHTML = '<img src="/fotos/app-192.png?v=2" alt=""><b>Mi negocio</b><small><span class="r">RECOOVARE</span> · <span class="e">ESSENTIA</span></small><i aria-hidden="true"></i>';
+    (document.body || document.documentElement).appendChild(sp);
+    var t0 = Date.now(), quitado = false;
+    function quitar() {
+      if (quitado) return; quitado = true;
+      setTimeout(function () { sp.classList.add('fuera'); setTimeout(function () { sp.remove(); }, 400); }, Math.max(0, 700 - (Date.now() - t0)));
+    }
+    window.addEventListener('nube-lista', quitar);
+    // Páginas sin datos en línea, o si algo tarda: no dejar la pantalla puesta
+    window.addEventListener('load', function () { if (!window.RecoovareNube) quitar(); });
+    setTimeout(quitar, 7000);
+  })();
+
   /* Abrir el formulario de "nuevo" cuando se llega con ?nuevo=… */
   (function () {
     var q = new URLSearchParams(location.search), v = q.get('nuevo'); if (!v) return;

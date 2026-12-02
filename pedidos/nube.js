@@ -183,6 +183,7 @@
         .catch(function () { enLinea = false; indicar('Sin conexión: trabajando con los datos de esta compu', 'error'); })
         .then(function () {
           cargarScripts(scripts, function () {
+            try { window.dispatchEvent(new Event('nube-lista')); } catch (e) {}
             if (enLinea) { subir(); subirImagenes(); subirImagenesExistentes(); }
           });
         });

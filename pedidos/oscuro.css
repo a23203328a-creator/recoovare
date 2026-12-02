@@ -21,7 +21,9 @@
     --error: #F28B82; --etiqueta: #3A2E14; --etiqueta-texto: #F2C46D; --ambar: #D97706;
     color-scheme: dark;
   }
-  body { background: var(--fondo) !important; color: var(--texto); }
+  body { background: var(--fondo) !important; color: var(--texto); -webkit-tap-highlight-color: transparent; }
+  .btn, .in-rap, .in-kpi, .ma-op, .ma-ab, .ma-it, .chips button, .opciones span { transition: transform .08s ease; }
+  .btn:active, .in-rap:active, .in-kpi:active, .ma-op:active, .ma-ab:active, .ma-it:active, .chips button:active, .opciones span:active { transform: scale(.97); }
   ::placeholder { color: #6F7580; }
 
   /* barras superiores */

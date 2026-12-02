@@ -250,6 +250,12 @@ Página privada: `/pedidos/interesados/` (también en el menú y en el panel).
 - El menú (`admin/menu.js`) está agrupado por negocio. En computadora tiene el botón **+ Nuevo**; en celular, el **+** al centro de la barra de abajo. Ese menú abre el formulario de cada sección con `?nuevo=…` (tarjetas: `?nuevo=compra` o `?nuevo=pago`).
 - Etapa 2: todas las secciones privadas cargan `/pedidos/oscuro.css` (modo oscuro solo en pantalla; al imprimir sale en claro). En celular los formularios suben desde abajo. Los fondos blancos de los CSS usan `var(--sup, #fff)`.
 
+## Detalles de app (etapa 3)
+
+- Al abrir el panel por primera vez en la sesión sale una pantalla de carga con el logo hasta que llegan los datos (`menu.js` escucha el evento `nube-lista` de `nube.js`; máximo 7 s).
+- En la app instalada, abrir en el inicio te regresa a la última sección que usaste (`localStorage.ultima_seccion`).
+- Íconos de la app en oscuro (`fotos/app-*.png`); los anteriores en claro quedan como `fotos/app-*-claro.png`.
+
 ## Asesores de ventas
 
 - Cada asesor tiene su link corto: `recoovare.pages.dev/CODIGO` (ej. `recoovare.pages.dev/soemy`). Cada link corto es una carpeta con su `index.html` (copia la carpeta `soemy`, renómbrala con el código nuevo y cambia `soemy` por el código dentro del archivo). Ahí los pedidos, "¿Ya tienes tu diseño?" y las citas llegan a SU WhatsApp, con su nombre al final del mensaje. Arriba sale "Te atiende …".
