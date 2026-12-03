@@ -1,6 +1,6 @@
 
 (async function(){
-const CFG = {"navidad": true, "items": [["afnan-9pm-night-out-edp", "#b9c6e6", "M\u00e1s vendido"], ["xerjoff-xj-1861-naxos-edp", "#e9c98c", ""], ["yves-saint-laurent-y-edp", "#9db7e3", ""], ["lattafa-khamrah-edp", "#e0a66a", ""], ["jean-paul-gaultier-le-male-elixir-edp", "#e8c56f", "Nuevo"]]};
+const CFG = {"navidad": false, "items": [["afnan-9pm-night-out-edp", "#b9c6e6", "M\u00e1s vendido"], ["xerjoff-xj-1861-naxos-edp", "#e9c98c", ""], ["yves-saint-laurent-y-edp", "#9db7e3", ""], ["lattafa-khamrah-edp", "#e0a66a", ""], ["jean-paul-gaultier-le-male-elixir-edp", "#e8c56f", "Nuevo"]]};
 const money = c => '$' + (c/100).toLocaleString('es-MX',{maximumFractionDigits:0});
 const esc = t => String(t||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const prods = await Promise.all(CFG.items.map(it=>fetch('/products/'+it[0]+'.js').then(r=>r.json())));
