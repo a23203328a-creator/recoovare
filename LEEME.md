@@ -263,3 +263,6 @@ Página privada: `/pedidos/interesados/` (también en el menú y en el panel).
 - Alta de asesores y tabla de comisiones: en `datos.js` (secciones `vendedores` y `comisiones`).
 - En Notas eliges el asesor y la comisión se calcula sola por medida (no sale en el ticket). En Pedidos aparece como intermediario; si la cambias a mano, se respeta.
 - En Pedidos → "Asesores de ventas": links para copiar, ventas, comisión, pagada y por pagar.
+
+## Regreso al blanco (13 dic 2026)
+Lancer prefirió el panel en claro. Se quitó el modo oscuro (`pedidos/oscuro.css` ya no existe) y en su lugar cada página privada carga `pedidos/app.css`, que solo conserva los detalles de app: el efecto al presionar y los formularios que suben desde abajo en celular. El inicio usa `body.claro` en `admin/inicio.css`; el menú lateral y la barra de abajo vuelven al oscuro de antes (#111318), y el menú del "+", la hoja de "Más" y la pantalla de carga son blancos. Los íconos de la app volvieron a los claros (`?v=3`); los `-claro.png` se quedan como respaldo.

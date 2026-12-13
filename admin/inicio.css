@@ -112,3 +112,18 @@ body.oscuro .nube-pill { background: #16181D !important; color: #C5CAD3 !importa
   .in-rap { min-height: 80px; font-size: 12px; border-radius: 14px; }
   .in-card { border-radius: 16px; padding: 12px 10px 6px; }
 }
+
+/* ===== Inicio en claro (dic 2026: se regresó al blanco) ===== */
+body.claro {
+  --tarjeta: #fff; --tarjeta-2: #F1F2F5;
+  --r: #6B3A22; --r-c: #F3E7DF; --e: #2563EB; --e-c: #E3ECFE;
+  background: var(--fondo); color: var(--texto); color-scheme: light;
+}
+body.claro .in-neg button { color: var(--texto); background: #fff; }
+body.claro .in-neg button.r { color: #6B3A22; border-color: #E2CDBE; }
+body.claro .in-neg button.e { color: #1741A6; border-color: #C9D8FB; }
+body.claro .in-neg button[aria-pressed="true"] { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+body.claro .in-neg button.r[aria-pressed="true"] { background: #6B3A22; border-color: #6B3A22; color: #fff; }
+body.claro .in-neg button.e[aria-pressed="true"] { background: #2563EB; border-color: #2563EB; color: #fff; }
+body.claro .in-ico.o, body.claro .in-chip { background: #ECEDF0; color: #23262D; }
+body.claro .in-kpi.azul strong, body.claro .in-card-cab a { color: #1741A6; }

@@ -1,0 +1,22 @@
+/* =====================================================================
+   Detalles de app del área privada (en claro). Se carga al final de
+   cada página privada. Solo en pantalla.
+   ===================================================================== */
+@media screen {
+  body { -webkit-tap-highlight-color: transparent; }
+  .btn, .in-rap, .in-kpi, .ma-op, .ma-ab, .ma-it, .chips button, .opciones span { transition: transform .08s ease; }
+  .btn:active, .in-rap:active, .in-kpi:active, .ma-op:active, .ma-ab:active, .ma-it:active, .chips button:active, .opciones span:active { transform: scale(.97); }
+}
+
+/* ===== Celular: los formularios suben desde abajo, como en una app ===== */
+@media screen and (max-width: 640px) {
+  .modal { display: flex !important; align-items: flex-end !important; justify-content: center; padding: 0 !important; overflow: hidden !important; }
+  .modal[hidden] { display: none !important; }
+  .modal-caja { border-radius: 22px 22px 0 0 !important; width: 100% !important; max-width: none !important; min-height: 0 !important; max-height: 94vh; max-height: 94dvh; overflow-y: auto; overscroll-behavior: contain;
+    padding: 8px 16px calc(18px + env(safe-area-inset-bottom)) !important; border-bottom: 0 !important; animation: subir .22s ease-out; }
+  .modal-caja::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 4px; background: #CDD1D9; margin: 2px auto 8px; flex: none; }
+  body:has(.modal:not([hidden])) .nube-pill { display: none !important; }
+  .modal-acciones { position: sticky; bottom: calc(-18px - env(safe-area-inset-bottom)); background: #fff; padding-bottom: 6px; margin-bottom: -6px; z-index: 1; }
+  @keyframes subir { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+}
+@media (prefers-reduced-motion: reduce) { .modal-caja { animation: none !important; } }
